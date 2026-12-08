@@ -1,0 +1,7 @@
+Contact: mailto:hanutyagi9@gmail.com
+Preferred-Languages: en
+Canonical: https://bhavishyatyagi.dev/.well-known/security.txt
+
+# Thanks for checking security.txt like a proper researcher.
+# Flag: flag{rfc9116_s3cur1ty_txt}
+# Try pressing Alt+D for bhavishya-os or Ctrl+K for the command palette.

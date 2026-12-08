@@ -5,9 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { PROFILE_STATS } from "@/constants/portfolio";
 import type { PortfolioStat } from "@/types/portfolio";
-import { useThrottledInView } from "@/hooks/useThrottledInView";
 
-function StatCard({ stat, index, isInView }: { stat: PortfolioStat; index: number; isInView: boolean }) {
+function StatCard({ stat }: { stat: PortfolioStat }) {
   const router = useRouter();
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -43,34 +42,32 @@ function StatCard({ stat, index, isInView }: { stat: PortfolioStat; index: numbe
   useEffect(() => () => clearHoverTimer(), []);
 
   return (
-    <motion.a
+    <a
       href={isFlipped ? "/certifications" : stat.link}
       target={isFlipped ? "_self" : "_blank"}
       rel={isFlipped ? undefined : "noopener noreferrer"}
-      initial={{ opacity: 0, y: 24 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-      transition={{ delay: index * 0.12, duration: 0.45 }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onTouchStart={handleMouseEnter}
       onTouchEnd={handleMouseLeave}
       onClick={handleClick}
-      style={{ perspective: "1000px" }}
-      className="interactive-card block p-6 relative h-36"
+      className="workbench-card block rounded-lg p-5 relative h-32 overflow-hidden"
     >
       <AnimatePresence mode="wait">
         {isFlipped ? (
           <motion.div
             key="back"
-            initial={{ rotateX: -90, opacity: 0 }}
-            animate={{ rotateX: 0, opacity: 1 }}
-            exit={{ rotateX: 90, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="absolute inset-0 flex flex-col items-center justify-center bg-[rgba(131,56,236,0.85)] backdrop-blur-md border border-[rgba(0,217,255,0.6)] rounded-xl"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--surface-elevated)] border border-[var(--accent)] rounded-lg p-4 text-center"
           >
-            <span className="text-xl font-bold text-white mb-2 heading-font">Certifications Found</span>
-            <span className="text-sm font-mono text-[var(--color-secondary)] border border-[rgba(0,217,255,0.5)] px-2 py-1 rounded">
-              View Details
+            <span className="heading-font text-base font-bold text-[var(--fg)] mb-1">
+              Certifications Found
+            </span>
+            <span className="text-xs font-mono text-[var(--accent)]">
+              Open /certifications
             </span>
           </motion.div>
         ) : (
@@ -79,44 +76,33 @@ function StatCard({ stat, index, isInView }: { stat: PortfolioStat; index: numbe
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="w-full h-full"
+            transition={{ duration: 0.15 }}
+            className="h-full flex flex-col justify-between"
           >
-            <div className="flex items-start justify-between mb-4">
-              <span className="text-slate-400 font-mono text-sm uppercase tracking-wider">{stat.title}</span>
-              <span className="text-[var(--color-primary)]/60 group-hover:text-[var(--color-secondary)] transition-colors">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                </svg>
-              </span>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-mono text-[var(--muted)]">{stat.title}</span>
+              <span className="text-xs font-mono text-[var(--muted)]">↗</span>
             </div>
-            <div className="text-4xl font-bold text-white mb-2 heading-font">{stat.value}</div>
-            <div className="text-[var(--color-secondary)]/85 text-sm font-mono">{`> ${stat.description}`}</div>
+            <div>
+              <div className="heading-font text-3xl font-bold text-[var(--fg)] tabular-nums">
+                {stat.value}
+              </div>
+              <div className="text-xs text-[var(--muted)] mt-1">{stat.description}</div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.a>
+    </a>
   );
 }
 
 export default function Stats() {
-  const { ref, isInView } = useThrottledInView();
-
   return (
-    <section ref={ref} className="relative z-10 py-16 px-4 md:px-12 bg-black/35 backdrop-blur-sm">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center gap-4 mb-10">
-          <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[var(--color-primary)]/60"></div>
-          <h2 className="heading-font text-2xl md:text-3xl text-[var(--color-secondary)] font-bold uppercase tracking-widest">
-            Profile Stats
-          </h2>
-          <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[var(--color-accent)]/60"></div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {PROFILE_STATS.map((stat, index) => (
-            <StatCard key={stat.title} stat={stat} index={index} isInView={isInView} />
-          ))}
-        </div>
+    <section aria-label="Profile metrics" className="py-12 px-5 md:px-8 border-b border-[var(--border)]">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
+        {PROFILE_STATS.map((stat) => (
+          <StatCard key={stat.title} stat={stat} />
+        ))}
       </div>
     </section>
   );

@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { unlockSecret } from "@/lib/secrets";
 
 export default function Scanner() {
   const router = useRouter();
   const [isScanning, setIsScanning] = useState(false);
-  const [alertText, setAlertText] = useState("[ Initialize Threat Scan ]");
+  const [alertText, setAlertText] = useState("Run Threat Scan");
   const scanTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const redirectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const clearTimers = () => {
+  const clearTimers = useCallback(() => {
     if (scanTimeoutRef.current) {
       clearTimeout(scanTimeoutRef.current);
       scanTimeoutRef.current = null;
@@ -20,25 +21,27 @@ export default function Scanner() {
       clearTimeout(redirectTimeoutRef.current);
       redirectTimeoutRef.current = null;
     }
-  };
+  }, []);
 
   const triggerScan = () => {
     clearTimers();
 
     if (isScanning) {
-      setAlertText("[ THREAT DETECTED! DEPLOYING ARSENAL... ]");
+      unlockSecret("scanner");
+      setAlertText("Threat detected — opening /arsenal...");
       redirectTimeoutRef.current = setTimeout(() => {
+        setIsScanning(false);
         router.push("/arsenal");
-      }, 800);
+      }, 650);
       return;
     }
 
     setIsScanning(true);
-    setAlertText("[ Scanning System... ]");
+    setAlertText("Scanning surface... (click again to deploy)");
     scanTimeoutRef.current = setTimeout(() => {
       setIsScanning(false);
-      setAlertText("[ Initialize Threat Scan ]");
-    }, 3000);
+      setAlertText("Run Threat Scan");
+    }, 3200);
   };
 
   useEffect(() => {
@@ -47,36 +50,39 @@ export default function Scanner() {
     } else {
       document.body.classList.remove("scanning-active");
     }
+  }, [isScanning]);
 
+  useEffect(() => {
     return () => {
       document.body.classList.remove("scanning-active");
       clearTimers();
     };
-  }, [isScanning]);
+  }, [clearTimers]);
 
   return (
     <>
-      <div className="text-center mt-4">
-        <button
-          onClick={triggerScan}
-          className={`text-xs font-mono px-3 py-1 rounded transition-colors ${
-            alertText.includes("THREAT DETECTED")
-              ? "text-red-400 border border-red-500 bg-red-500/10"
-              : "text-[var(--color-secondary)] hover:text-white border border-[var(--color-secondary)]/30 hover:border-[var(--color-primary)]"
-          }`}
-        >
-          {alertText}
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={triggerScan}
+        className={`text-xs font-mono px-3 py-1.5 rounded border transition-colors ${
+          alertText.includes("Threat detected")
+            ? "text-[var(--danger)] border-[var(--danger)] bg-[var(--danger)]/10"
+            : isScanning
+              ? "text-[var(--accent)] border-[var(--accent)] bg-[var(--accent)]/10"
+              : "text-[var(--muted)] hover:text-[var(--fg)] border-[var(--border)] hover:border-[var(--border-strong)]"
+        }`}
+      >
+        {alertText}
+      </button>
 
       <AnimatePresence>
         {isScanning && (
           <motion.div
-            initial={{ top: "-10%" }}
-            animate={{ top: "110%" }}
+            initial={{ top: "-5%" }}
+            animate={{ top: "105%" }}
             exit={{ opacity: 0 }}
             transition={{ duration: 2.5, ease: "linear" }}
-            className="fixed left-0 w-full h-1 bg-[var(--color-primary)] shadow-[0_0_20px_5px_rgba(255,0,110,0.5)] z-[9999] pointer-events-none"
+            className="fixed left-0 w-full h-0.5 bg-[var(--danger)] shadow-[0_0_16px_2px_rgba(248,113,113,0.5)] z-[9999] pointer-events-none"
           />
         )}
       </AnimatePresence>

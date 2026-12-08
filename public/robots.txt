@@ -1,0 +1,8 @@
+# Notice for curious crawlers & humans inspecting /robots.txt
+# Looking for the secret room? Wait 30s idle, check the Earl's Court coordinates
+# in the footer, or run "tardis" in Ctrl+K.
+# Decoded clue: c3RlcCBpbnNpZGUgdGhlIFBvbGljZSBCb3ggLT4gL2hvYmJpZXM=
+
+User-agent: *
+Allow: /
+Disallow: /hobbies

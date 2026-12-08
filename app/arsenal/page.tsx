@@ -1,87 +1,112 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import CyberBackground from "@/components/CyberBackground";
+import Navbar from "@/components/Navbar";
+
+export const metadata: Metadata = {
+  title: "Tool Arsenal",
+  description:
+    "Eight open-source security tools, scanners, and automation utilities built by Bhavishya Tyagi.",
+};
+
+const ARSENAL_PROJECTS = [
+  {
+    title: "Malware Scanner",
+    description:
+      "9-module Python static scanner combining signature matching, YARA rules, PE behavior analysis, entropy checks, and VirusTotal enrichment.",
+    link: "https://github.com/HanuTyagi/Malware-Scanner",
+  },
+  {
+    title: "FUDMal — Adversary Emulation Lab",
+    description:
+      "Windows-focused red/blue team training toolkit with 9 MITRE ATT&CK-mapped simulation tabs and optional auto-cleanup.",
+    link: "https://github.com/HanuTyagi/FUDMal",
+  },
+  {
+    title: "RedScan — Network Intelligence",
+    description:
+      "Unified GUI + FastAPI scanner with 80+ profiles, visual command factory, async parser, and adaptive PID+AIMD rate control.",
+    link: "https://github.com/HanuTyagi/RedScan",
+  },
+  {
+    title: "TeleCopy",
+    description:
+      "Telegram message copier and archiver built to safely extract and back up messages from channels for OSINT workflows.",
+    link: "https://github.com/HanuTyagi/TeleCopy",
+  },
+  {
+    title: "Devils-Cipher",
+    description:
+      "Custom encryption and decryption utility demonstrating cryptographic primitives and steganography concepts.",
+    link: "https://github.com/HanuTyagi/Devils-Cipher",
+  },
+  {
+    title: "Packet Sniffer",
+    description:
+      "Low-level network packet sniffer capable of intercepting and inspecting traffic to capture source/destination IPs and payloads.",
+    link: "https://github.com/HanuTyagi/Packet-Sniffer",
+  },
+  {
+    title: "Wi-Fi Attack & Defense",
+    description:
+      "Suite of automation scripts built around airmon-ng for wireless network auditing and defense.",
+    link: "https://github.com/HanuTyagi/airmon-ng-script",
+  },
+  {
+    title: "Random Password Generator",
+    description:
+      "High-entropy password generator designed to resist brute-force and dictionary attacks.",
+    link: "https://github.com/HanuTyagi/R.P.G",
+  },
+];
 
 export default function Arsenal() {
-  const projects = [
-    {
-      title: "Malware Scanner",
-      description: "Simple Signature based Malware Scanner. Scans files against a known database of malware signatures to detect malicious executables.",
-      link: "https://github.com/HanuTyagi/Malware-Scanner"
-    },
-    {
-      title: "FUDMal — Adversary-Emulation Lab",
-      description: "A comprehensive adversary emulation lab focused on creating and analyzing fully undetectable (FUD) malware techniques.",
-      link: "https://github.com/HanuTyagi/FUDMal"
-    },
-    {
-      title: "RedScan – Network Intelligence",
-      description: "A network intelligence platform for advanced reconnaissance, vulnerability scanning, and red team automation.",
-      link: "https://github.com/HanuTyagi/RedScan"
-    },
-    {
-      title: "TeleCopy",
-      description: "Telegram Message Copier & Archiver. Tool to safely extract and back up messages from Telegram channels for OSINT purposes.",
-      link: "https://github.com/HanuTyagi/TeleCopy"
-    },
-    {
-      title: "Devils-Cipher",
-      description: "Custom encryption/decryption utility demonstrating cryptographic primitives and steganography concepts.",
-      link: "https://github.com/HanuTyagi/Devils-Cipher"
-    },
-    {
-      title: "Packet Sniffer",
-      description: "A low-level network packet sniffer capable of intercepting and analyzing traffic to capture source/destination IPs and payloads.",
-      link: "https://github.com/HanuTyagi/Packet-Sniffer"
-    },
-    {
-      title: "Wi-Fi Attack & Defense",
-      description: "A suite of tools and scripts built around airmon-ng for wireless network auditing and defense mechanisms.",
-      link: "https://github.com/HanuTyagi/airmon-ng-script"
-    },
-    {
-      title: "Random Password Generator",
-      description: "A robust random password generator prioritizing entropy, designed to thwart brute-force and dictionary attacks.",
-      link: "https://github.com/HanuTyagi/R.P.G"
-    }
-  ];
-
   return (
-    <main className="bg-[var(--color-background)] min-h-screen relative overflow-x-hidden text-slate-100 font-mono selection:bg-[var(--color-primary)]/30">
-      <CyberBackground />
-      
-      <div className="relative z-10 max-w-6xl mx-auto px-6 py-24">
-        <Link href="/" className="inline-flex items-center animated-link mb-12 transition-colors group">
-          <span className="mr-2 group-hover:-translate-x-1 transition-transform">←</span>
-          [ return to / ]
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-1 max-w-6xl w-full mx-auto px-5 md:px-8 py-16 md:py-24">
+        <Link href="/" className="text-sm font-mono text-[var(--muted)] hover:text-[var(--fg)] editorial-link">
+          ← Back to home
         </Link>
-        
-        <h1 className="text-4xl md:text-6xl font-bold mb-8 mt-8 text-white glitch-text tracking-tighter" data-text="ls ./arsenal">
-          ls ./arsenal
-        </h1>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12">
-          {projects.map((project, idx) => (
-            <a 
-              key={idx} 
-              href={project.link} 
-              target="_blank" 
+        <header className="mt-8 mb-12">
+          <div className="font-mono text-xs text-[var(--accent)] mb-2">ls ./arsenal</div>
+          <h1 className="heading-font text-4xl md:text-5xl font-bold tracking-tight text-[var(--fg)] glitch-text" data-text="Tool Arsenal">
+            Tool Arsenal
+          </h1>
+          <p className="text-[var(--muted)] mt-3 max-w-2xl">
+            Eight open-source security utilities, scanners, and automation scripts on GitHub.
+          </p>
+        </header>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {ARSENAL_PROJECTS.map((project, idx) => (
+            <a
+              key={project.title}
+              href={project.link}
+              target="_blank"
               rel="noopener noreferrer"
-              className="interactive-card block p-6 rounded border border-[var(--color-accent)]/30 bg-black/60 hover:bg-[var(--color-primary)]/10 hover:border-[var(--color-primary)]/50 transition-all backdrop-blur-sm group hover:shadow-[3px_0_0_rgba(255,0,110,0.5),-3px_0_0_rgba(0,217,255,0.5)] hover:-translate-x-1"
+              className="workbench-card rounded-lg p-6 flex flex-col justify-between group"
             >
-              <h3 className="text-xl font-bold text-[var(--color-secondary)] mb-3 group-hover:text-white">
-                {project.title}
-              </h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
-                {project.description}
-              </p>
-              <div className="mt-4 text-xs text-[var(--color-primary)]/70 group-hover:text-[var(--color-secondary)] transition-colors">
-                [ execute ]
+              <div>
+                <div className="flex items-center justify-between gap-4 mb-2">
+                  <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
+                    0{idx + 1}
+                  </span>
+                  <span className="font-mono text-xs text-[var(--accent)] opacity-80 group-hover:opacity-100">
+                    GitHub ↗
+                  </span>
+                </div>
+                <h2 className="heading-font text-xl font-bold text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors mb-2">
+                  {project.title}
+                </h2>
+                <p className="text-sm text-[var(--muted)] leading-relaxed">
+                  {project.description}
+                </p>
               </div>
             </a>
           ))}
         </div>
-
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

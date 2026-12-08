@@ -14,6 +14,7 @@ export function useTripleTap({
   onTripleTap,
 }: UseTripleTapOptions) {
   const [tapCount, setTapCount] = useState(0);
+  const tapCountRef = useRef(0);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const resetTapCount = useCallback(() => {
@@ -21,32 +22,35 @@ export function useTripleTap({
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
+    tapCountRef.current = 0;
     setTapCount(0);
   }, []);
 
   const handleTap = useCallback(() => {
-    setTapCount((previousCount) => {
-      const nextCount = previousCount + 1;
+    const nextCount = tapCountRef.current + 1;
 
-      if (nextCount >= requiredTaps) {
-        onTripleTap();
-        if (timeoutRef.current) {
-          clearTimeout(timeoutRef.current);
-          timeoutRef.current = null;
-        }
-        return 0;
-      }
-
+    if (nextCount >= requiredTaps) {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
       }
+      tapCountRef.current = 0;
+      setTapCount(0);
+      onTripleTap();
+      return;
+    }
 
-      timeoutRef.current = setTimeout(() => {
-        setTapCount(0);
-      }, timeoutMs);
+    tapCountRef.current = nextCount;
+    setTapCount(nextCount);
 
-      return nextCount;
-    });
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
+    timeoutRef.current = setTimeout(() => {
+      tapCountRef.current = 0;
+      setTapCount(0);
+    }, timeoutMs);
   }, [onTripleTap, requiredTaps, timeoutMs]);
 
   useEffect(() => {

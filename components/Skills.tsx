@@ -1,58 +1,113 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { CYBER_STATS, SKILL_GROUPS } from "@/constants/portfolio";
-import { useThrottledInView } from "@/hooks/useThrottledInView";
 
 export default function Skills() {
-  const { ref, isInView } = useThrottledInView();
+  const [selectedGroup, setSelectedGroup] = useState<string>("All");
+  const tabs = ["All", ...SKILL_GROUPS.map((g) => g.title)];
+
+  const visibleGroups =
+    selectedGroup === "All"
+      ? SKILL_GROUPS
+      : SKILL_GROUPS.filter((g) => g.title === selectedGroup);
 
   return (
-    <section id="skills" ref={ref} className="relative z-20 py-24 px-4 md:px-12">
-      <div className="max-w-7xl mx-auto">
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-          transition={{ duration: 0.7 }}
-          className="heading-font text-4xl md:text-6xl font-bold mb-10 tracking-tight text-white"
-        >
-          Cyber Arsenal
-        </motion.h2>
+    <section id="skills" className="relative z-10 py-20 md:py-24 px-5 md:px-8 border-b border-[var(--border)]">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <h2 className="heading-font text-3xl md:text-4xl font-bold tracking-tight text-[var(--fg)]">
+              Technical Capabilities
+            </h2>
+            <p className="text-[var(--muted)] mt-2 max-w-2xl">
+              Languages, offensive/defensive methodologies, and day-to-day security tooling.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {SKILL_GROUPS.map((group, index) => (
-            <motion.div
-              key={group.title}
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-              transition={{ duration: 0.45, delay: index * 0.08 }}
-              className="interactive-card rounded-2xl p-6"
-            >
-              <h3 className="heading-font text-xl font-semibold text-[var(--color-secondary)] mb-4">{group.title}</h3>
-              <div className="flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                  <span
-                    key={item}
-                    className="text-sm px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-100 transition-colors hover:border-[var(--color-accent)]/50 hover:text-white"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          ))}
+          {/* Interactive Filter Tabs */}
+          <div className="flex flex-wrap gap-1.5 p-1 rounded-lg bg-[var(--surface)] border border-[var(--border)]">
+            {tabs.map((tab) => {
+              const active = selectedGroup === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setSelectedGroup(tab)}
+                  className={`relative px-3 py-1.5 text-xs font-mono rounded-md transition-colors ${
+                    active ? "text-[var(--accent-fg)] font-semibold" : "text-[var(--muted)] hover:text-[var(--fg)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="skills-active-tab"
+                      transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                      className="absolute inset-0 bg-[var(--accent)] rounded-md z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{tab}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="mt-8 rounded-2xl border border-[var(--color-accent)]/30 bg-black/35 p-6">
-          <p className="text-[var(--color-primary)] font-mono text-sm mb-4">root@portfolio:~# threat-surface --snapshot</p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {CYBER_STATS.map((stat) => (
-              <div key={stat.label} className="interactive-card rounded-xl p-4">
-                <div className="text-2xl font-bold text-white heading-font">{stat.value}</div>
-                <div className="text-xs text-slate-300 uppercase tracking-wide">{stat.label}</div>
+        <motion.div
+          layout
+          className={`grid grid-cols-1 ${
+            visibleGroups.length === 1 ? "lg:grid-cols-1" : "lg:grid-cols-3"
+          } gap-6`}
+        >
+          {visibleGroups.map((group) => (
+            <motion.div
+              layout
+              key={group.title}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="workbench-card rounded-lg p-6"
+            >
+              <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--border)]">
+                <h3 className="heading-font text-lg font-semibold text-[var(--fg)]">
+                  {group.title}
+                </h3>
+                <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
+                  {group.items.length}
+                </span>
               </div>
-            ))}
-          </div>
+              <ul className="flex flex-wrap gap-2 text-sm">
+                {group.items.map((item) => (
+                  <motion.li
+                    key={item}
+                    whileHover={{ y: -2, borderColor: "rgba(229, 169, 60, 0.7)" }}
+                    transition={{ duration: 0.12 }}
+                    className="px-2.5 py-1 rounded bg-[var(--bg)] border border-[var(--border)] text-[var(--fg)]/90 text-xs font-mono cursor-default"
+                  >
+                    {item}
+                  </motion.li>
+                ))}
+              </ul>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
+          {CYBER_STATS.map((stat, idx) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.35, delay: idx * 0.05 }}
+              className="workbench-card rounded-lg p-4"
+            >
+              <div className="heading-font text-2xl font-bold text-[var(--accent)] tabular-nums">
+                {stat.value}
+              </div>
+              <div className="text-xs text-[var(--muted)] mt-1">{stat.label}</div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

@@ -1,25 +1,32 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import CyberBackground from "@/components/CyberBackground";
+import Navbar from "@/components/Navbar";
+
+export const metadata: Metadata = {
+  title: "Certifications & Learning",
+  description:
+    "Active cybersecurity certifications (CEH v12), CRTP/CNSP preparation, and archived credentials.",
+};
 
 export default function Certifications() {
   const currentLearning = [
     {
       title: "Biohacking Essentials",
-      desc: "Optimize your body, mind, and performance with science and awareness."
+      desc: "Optimize your body, mind, and performance with science and awareness.",
     },
     {
       title: "Medical Device Penetration Testing",
-      desc: "From Fundamentals to Advanced Exploitation of Connected Medical Systems."
+      desc: "From fundamentals to advanced exploitation of connected medical systems.",
     },
     {
       title: "Start Writing Fiction",
-      desc: "Get started with your own fiction writing, focusing on the central skill of creating characters."
-    }
+      desc: "Getting started with fiction writing, focusing on the central craft of character creation.",
+    },
   ];
 
   const prep = [
     "Certified Red Team Practitioner (CRTP)",
-    "Certified Network Security Practitioner (CNSP)"
+    "Certified Network Security Practitioner (CNSP)",
   ];
 
   const expired = [
@@ -31,89 +38,95 @@ export default function Certifications() {
     "OPSWAT File Security Associate (OFSA)",
     "OPSWAT Secure Storage Associate (OSSA)",
     "OPSWAT Endpoint Compliance Associate (OECA)",
-    "OPSWAT Legacy System Security Associate (OLSA)"
+    "OPSWAT Legacy System Security Associate (OLSA)",
   ];
 
   return (
-    <main className="bg-[var(--color-background)] min-h-screen relative overflow-x-hidden text-slate-100 font-mono selection:bg-[var(--color-primary)]/30">
-      <CyberBackground />
-      
-      <div className="relative z-10 max-w-5xl mx-auto px-6 py-24">
-        <Link href="/" className="inline-flex items-center animated-link mb-12 transition-colors group">
-          <span className="mr-2 group-hover:-translate-x-1 transition-transform">←</span>
-          [ return to / ]
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-1 max-w-5xl w-full mx-auto px-5 md:px-8 py-16 md:py-24">
+        <Link href="/" className="text-sm font-mono text-[var(--muted)] hover:text-[var(--fg)] editorial-link">
+          ← Back to home
         </Link>
-        
-        <h1 className="text-4xl md:text-6xl font-bold mb-12 mt-8 text-white glitch-text tracking-tighter" data-text="cat certs.txt">
-          cat certs.txt
-        </h1>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          
-          {/* Left Column */}
-          <div className="space-y-12">
-            <section className="bg-black/60 p-6 rounded border border-[var(--color-accent)]/30 backdrop-blur-sm">
-              <h2 className="text-2xl font-bold text-[var(--color-secondary)] border-b border-[var(--color-secondary)]/30 pb-2 mb-4">
+        <header className="mt-8 mb-12">
+          <div className="font-mono text-xs text-[var(--accent)] mb-2">cat certs.txt</div>
+          <h1 className="heading-font text-4xl md:text-5xl font-bold tracking-tight text-[var(--fg)] glitch-text" data-text="Certifications & Learning">
+            Certifications &amp; Learning
+          </h1>
+        </header>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="space-y-8">
+            <section className="workbench-card rounded-lg p-6">
+              <h2 className="heading-font text-xl font-bold text-[var(--fg)] pb-3 mb-4 border-b border-[var(--border)]">
                 Current Objectives
               </h2>
-              <ul className="space-y-3 text-slate-300">
-                {prep.map((item, i) => (
-                  <li key={i} className="flex items-start">
-                    <span className="text-[var(--color-primary)] mr-2">»</span>
-                    <span>Preparing for <strong className="text-white">{item}</strong></span>
+              <ul className="space-y-3 text-sm text-[var(--muted)]">
+                {prep.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="text-[var(--accent)] font-mono">›</span>
+                    <span>
+                      Preparing for <strong className="text-[var(--fg)]">{item}</strong>
+                    </span>
                   </li>
                 ))}
               </ul>
             </section>
 
-            <section className="bg-black/60 p-6 rounded border border-[var(--color-accent)]/30 backdrop-blur-sm">
-              <h2 className="text-2xl font-bold text-[var(--color-secondary)] border-b border-[var(--color-secondary)]/30 pb-2 mb-4">
+            <section className="workbench-card rounded-lg p-6">
+              <h2 className="heading-font text-xl font-bold text-[var(--fg)] pb-3 mb-4 border-b border-[var(--border)]">
                 Currently Learning
               </h2>
-              <div className="space-y-6">
-                {currentLearning.map((item, i) => (
-                  <div key={i}>
-                    <h3 className="text-white font-bold text-lg mb-1">{item.title}</h3>
-                    <p className="text-slate-400 text-sm leading-relaxed">{item.desc}</p>
+              <div className="space-y-5">
+                {currentLearning.map((item) => (
+                  <div key={item.title}>
+                    <h3 className="heading-font font-semibold text-[var(--fg)] text-base mb-1">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[var(--muted)] leading-relaxed">{item.desc}</p>
                   </div>
                 ))}
               </div>
             </section>
           </div>
 
-          {/* Right Column */}
-          <div className="space-y-12">
-             <section className="bg-black/60 p-6 rounded border border-[var(--color-accent)]/30 backdrop-blur-sm">
-              <h2 className="text-2xl font-bold text-[var(--color-secondary)] border-b border-[var(--color-secondary)]/30 pb-2 mb-4">
-                Active Certifications
+          <div className="space-y-8">
+            <section className="workbench-card rounded-lg p-6">
+              <h2 className="heading-font text-xl font-bold text-[var(--fg)] pb-3 mb-4 border-b border-[var(--border)]">
+                Active Highlight
               </h2>
-              <ul className="space-y-3 text-slate-300">
-                  <li className="flex items-start">
-                    <span className="text-[var(--color-primary)] mr-2">»</span>
-                    <span><strong>Certified Ethical Hacker (CEH v12)</strong> - Passed 1st attempt during B.Tech</span>
-                  </li>
+              <ul className="space-y-3 text-sm text-[var(--muted)]">
+                <li className="flex items-start gap-2.5">
+                  <span className="text-[var(--signal)] font-mono">✓</span>
+                  <span>
+                    <strong className="text-[var(--fg)]">Certified Ethical Hacker (CEH v12)</strong> — Passed on 1st attempt during B.Tech
+                  </span>
+                </li>
               </ul>
             </section>
 
-            <section className="bg-black/60 p-6 rounded border border-emerald-500/20 backdrop-blur-sm opacity-80">
-              <h2 className="text-2xl font-bold text-slate-400 border-b border-slate-600 pb-2 mb-4 flex justify-between items-end">
-                <span>Legacy / Expired</span>
-                <span className="text-xs font-normal text-slate-500 bg-slate-800/50 px-2 py-1 rounded">Archived</span>
-              </h2>
-              <ul className="space-y-2 text-slate-400 text-sm">
-                {expired.map((item, i) => (
-                  <li key={i} className="flex items-start">
-                    <span className="text-slate-600 mr-2">-</span>
-                    {item}
+            <section className="workbench-card rounded-lg p-6 opacity-85">
+              <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--border)]">
+                <h2 className="heading-font text-xl font-bold text-[var(--muted)]">
+                  Legacy / Expired
+                </h2>
+                <span className="text-xs font-mono text-[var(--muted)] border border-[var(--border)] px-2 py-0.5 rounded">
+                  Archived
+                </span>
+              </div>
+              <ul className="space-y-2 text-xs text-[var(--muted)]">
+                {expired.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <span>-</span>
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </section>
           </div>
-
         </div>
-
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

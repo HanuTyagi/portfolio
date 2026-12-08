@@ -1,180 +1,221 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { unlockSecret } from "@/lib/secrets";
 
 const KONAMI_CODE = [
-    "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", 
-    "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", 
-    "b", "a"
+  "ArrowUp",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowLeft",
+  "ArrowRight",
+  "b",
+  "a",
 ];
 
-const TerminalSequence = ({ onClose }: { onClose: () => void }) => {
-    const [lines, setLines] = useState<string[]>([]);
-    const sequence = [
-        "INITIATING OVERRIDE PROTOCOL...",
-        "BYPASSING MAINFRAME FIREWALLS...",
-        "DECRYPTING ADMIN CREDENTIALS...",
-        "ACCESS GRANTED.",
-        "WELCOME, SYSTEM ADMINISTRATOR.",
-        "THREAT MAP: ONLINE."
-    ];
+const SEQUENCE = [
+  "INITIATING OVERRIDE PROTOCOL...",
+  "BYPASSING PERIMETER TELEMETRY...",
+  "DECRYPTING OPERATOR SESSION...",
+  "ACCESS GRANTED.",
+  "WELCOME, SYSTEM ADMINISTRATOR.",
+  "SECRET FLAG: flag{k0n4m1_r00t_0verr1de}",
+];
 
-    useEffect(() => {
-        let currentLine = 0;
-        const interval = setInterval(() => {
-            if (currentLine < sequence.length) {
-                setLines(prev => [...prev, sequence[currentLine]]);
-                currentLine++;
-            } else {
-                clearInterval(interval);
-            }
-        }, 800);
+const MATRIX_GLYPHS = "01ABCDEF79XY#$%&*";
 
-        return () => clearInterval(interval);
-    }, []);
+const STREAM_COLUMNS = Array.from({ length: 24 }, (_, idx) => ({
+  left: `${idx * 4.15}%`,
+  duration: `${2.4 + (idx % 5) * 0.45}s`,
+  delay: `${(idx % 4) * 0.4}s`,
+  text: Array.from(
+    { length: 28 },
+    (__, j) => MATRIX_GLYPHS[(idx * 7 + j * 3) % MATRIX_GLYPHS.length]
+  ).join("\n"),
+}));
 
-    return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[99999] bg-black text-emerald-500 font-mono flex flex-col p-8 overflow-hidden"
-        >
-            {/* Radar Background */}
-            <div className="absolute inset-0 flex items-center justify-center opacity-20 pointer-events-none">
-                <div className="relative w-[800px] h-[800px] border border-emerald-500 rounded-full">
-                    <div className="absolute inset-0 border border-emerald-500/50 rounded-full scale-75"></div>
-                    <div className="absolute inset-0 border border-emerald-500/30 rounded-full scale-50"></div>
-                    <div className="absolute inset-0 border border-emerald-500/10 rounded-full scale-25"></div>
-                    <div className="absolute top-1/2 left-0 w-full h-[1px] bg-emerald-500/50"></div>
-                    <div className="absolute left-1/2 top-0 w-[1px] h-full bg-emerald-500/50"></div>
-                    {/* Radar Sweep */}
-                    <div className="absolute top-1/2 left-1/2 w-1/2 h-1/2 origin-top-left animate-[spin_4s_linear_infinite] bg-gradient-to-br from-emerald-500/40 to-transparent rounded-br-full border-r border-b border-emerald-400"></div>
-                </div>
-            </div>
+function TerminalSequence({ onClose }: { onClose: () => void }) {
+  const [lines, setLines] = useState<string[]>([]);
 
-            {/* Terminal Text */}
-            <div className="relative z-10 flex-1">
-                {lines.map((line, i) => (
-                    <motion.div 
-                        key={i} 
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        className={`text-xl md:text-3xl mb-4 ${line?.includes("GRANTED") || line?.includes("WELCOME") ? "text-white font-bold" : ""}`}
-                    >
-                        {`> ${line || ""}`}
-                    </motion.div>
-                ))}
-                {lines.length < sequence.length && (
-                    <motion.span
-                        animate={{ opacity: [0, 1, 0] }}
-                        transition={{ repeat: Infinity, duration: 0.8 }}
-                        className="inline-block w-4 h-8 bg-emerald-500 align-middle"
-                    />
-                )}
-            </div>
+  useEffect(() => {
+    unlockSecret("konami");
+    let currentLine = 0;
+    const interval = setInterval(() => {
+      if (currentLine < SEQUENCE.length) {
+        const nextText = SEQUENCE[currentLine];
+        setLines((prev) => [...prev, nextText]);
+        currentLine++;
+      } else {
+        clearInterval(interval);
+      }
+    }, 450);
 
-            {/* Matrix Fall Overlay */}
-            {lines.length >= sequence.length && (
-                <div className="absolute inset-0 pointer-events-none opacity-30 overflow-hidden">
-                    {Array.from({ length: 40 }).map((_, i) => (
-                        <div 
-                            key={i} 
-                            className="absolute top-[-100%] text-sm font-bold whitespace-nowrap animate-matrix-fall"
-                            style={{
-                                left: `${i * 2.5}%`,
-                                animationDuration: `${Math.random() * 2 + 2}s`,
-                                animationDelay: `${Math.random() * 2}s`
-                            }}
-                        >
-                            {Array.from({ length: 50 }).map(() => String.fromCharCode(33 + Math.random() * 94)).join("\n")}
-                        </div>
-                    ))}
-                </div>
-            )}
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
 
-            <button 
-                onClick={onClose}
-                className="relative z-20 mt-auto self-start px-6 py-3 border border-red-500 text-red-500 hover:bg-red-500/20 transition-colors uppercase tracking-widest font-bold"
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Konami override console"
+      data-overlay-top="true"
+      className="fixed inset-0 z-[130] bg-[#0a0c0f] text-[var(--signal)] font-mono flex flex-col p-6 md:p-10 overflow-hidden"
+    >
+      {/* Subtle Radar */}
+      <div className="absolute inset-0 flex items-center justify-center opacity-15 pointer-events-none">
+        <div className="relative w-[680px] h-[680px] border border-[var(--signal)] rounded-full">
+          <div className="absolute inset-0 border border-[var(--signal)]/50 rounded-full scale-75" />
+          <div className="absolute inset-0 border border-[var(--signal)]/30 rounded-full scale-50" />
+          <div className="absolute top-1/2 left-0 w-full h-[1px] bg-[var(--signal)]/40" />
+          <div className="absolute left-1/2 top-0 w-[1px] h-full bg-[var(--signal)]/40" />
+          <div className="absolute top-1/2 left-1/2 w-1/2 h-1/2 origin-top-left animate-[spin_5s_linear_infinite] bg-gradient-to-br from-[var(--signal)]/30 to-transparent rounded-br-full border-r border-b border-[var(--signal)]" />
+        </div>
+      </div>
+
+      {/* Deterministic Matrix Stream */}
+      {lines.length >= SEQUENCE.length && (
+        <div className="absolute inset-0 pointer-events-none opacity-20 overflow-hidden">
+          {STREAM_COLUMNS.map((col, i) => (
+            <div
+              key={i}
+              className="absolute top-[-100%] text-xs font-bold whitespace-pre animate-matrix-fall"
+              style={{
+                left: col.left,
+                animationDuration: col.duration,
+                animationDelay: col.delay,
+              }}
             >
-                [ TERMINATE SESSION ]
-            </button>
-        </motion.div>
-    );
-};
+              {col.text}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Terminal Output */}
+      <div className="relative z-10 flex-1 max-w-3xl">
+        <div className="text-xs text-[var(--muted)] mb-6">
+          ROOT OVERRIDE // ESC TO EXIT
+        </div>
+        {lines.map((line, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            className={`text-base md:text-2xl mb-3 ${
+              line.includes("GRANTED") || line.includes("FLAG")
+                ? "text-[var(--accent)] font-bold"
+                : "text-[var(--fg)]"
+            }`}
+          >
+            {`> ${line}`}
+          </motion.div>
+        ))}
+        {lines.length < SEQUENCE.length && (
+          <motion.span
+            animate={{ opacity: [0, 1, 0] }}
+            transition={{ repeat: Infinity, duration: 0.7 }}
+            className="inline-block w-3 h-6 bg-[var(--signal)] align-middle"
+          />
+        )}
+      </div>
+
+      <button
+        type="button"
+        onClick={onClose}
+        className="relative z-20 mt-auto self-start px-5 py-2.5 rounded border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors text-xs uppercase tracking-wider font-semibold"
+      >
+        Terminate Session (Esc)
+      </button>
+    </motion.div>
+  );
+}
 
 export default function KonamiCode() {
-    const [inputSequence, setInputSequence] = useState<string[]>([]);
-    const [breachStage, setBreachStage] = useState<"idle" | "shaking" | "terminal">("idle");
-    const transitionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sequenceRef = useRef<string[]>([]);
+  const breachStageRef = useRef<"idle" | "shaking" | "terminal">("idle");
+  const [breachStage, setBreachStage] = useState<"idle" | "shaking" | "terminal">("idle");
 
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (breachStage !== "idle") return;
+  useEffect(() => {
+    breachStageRef.current = breachStage;
+  }, [breachStage]);
 
-            setInputSequence(prev => {
-                const newSequence = [...prev, e.key];
-                if (newSequence.length > KONAMI_CODE.length) {
-                    newSequence.shift();
-                }
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (breachStageRef.current !== "idle") return;
+      const target = e.target as HTMLElement | null;
+      if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA") return;
 
-                if (newSequence.join(",") === KONAMI_CODE.join(",")) {
-                    // Trigger breach
-                    setBreachStage("shaking");
-                    transitionTimeoutRef.current = setTimeout(() => {
-                        setBreachStage("terminal");
-                    }, 1500); // Shake for 1.5s then show terminal
-                    return [];
-                }
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const next = [...sequenceRef.current, key];
+      if (next.length > KONAMI_CODE.length) {
+        next.shift();
+      }
+      sequenceRef.current = next;
 
-                return newSequence;
-            });
-        };
+      if (next.join(",") === KONAMI_CODE.join(",")) {
+        sequenceRef.current = [];
+        setBreachStage("shaking");
+      }
+    };
 
-        window.addEventListener("keydown", handleKeyDown);
-        return () => {
-            window.removeEventListener("keydown", handleKeyDown);
-            if (transitionTimeoutRef.current) {
-                clearTimeout(transitionTimeoutRef.current);
-            }
-        };
-    }, [breachStage]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
-    // Apply shake effect to body
-    useEffect(() => {
-        if (breachStage === "shaking") {
-            document.body.style.animation = "shake 0.1s infinite";
-            document.body.style.filter = "sepia(1) hue-rotate(-50deg) saturate(5) invert(0.8)"; // Red flash
-        } else {
-            document.body.style.animation = "";
-            document.body.style.filter = "";
+  // Dedicated effect for shaking -> terminal transition + body shake animation
+  useEffect(() => {
+    if (breachStage !== "shaking") {
+      document.body.style.animation = "";
+      return;
+    }
+
+    document.body.style.animation = "konami-shake 0.1s infinite";
+    const timer = setTimeout(() => {
+      document.body.style.animation = "";
+      setBreachStage("terminal");
+    }, 750);
+
+    return () => {
+      clearTimeout(timer);
+      document.body.style.animation = "";
+    };
+  }, [breachStage]);
+
+  return (
+    <>
+      <style jsx global>{`
+        @keyframes konami-shake {
+          0% { transform: translate(2px, 1px); }
+          25% { transform: translate(-2px, -1px); }
+          50% { transform: translate(2px, -1px); }
+          75% { transform: translate(-1px, 2px); }
+          100% { transform: translate(0, 0); }
         }
-    }, [breachStage]);
+      `}</style>
 
-    return (
-        <>
-            <style jsx global>{`
-                @keyframes shake {
-                    0% { transform: translate(2px, 1px) rotate(0deg); }
-                    10% { transform: translate(-1px, -2px) rotate(-1deg); }
-                    20% { transform: translate(-3px, 0px) rotate(1deg); }
-                    30% { transform: translate(0px, 2px) rotate(0deg); }
-                    40% { transform: translate(1px, -1px) rotate(1deg); }
-                    50% { transform: translate(-1px, 2px) rotate(-1deg); }
-                    60% { transform: translate(-3px, 1px) rotate(0deg); }
-                    70% { transform: translate(2px, 1px) rotate(-1deg); }
-                    80% { transform: translate(-1px, -1px) rotate(1deg); }
-                    90% { transform: translate(2px, 2px) rotate(0deg); }
-                    100% { transform: translate(1px, -2px) rotate(-1deg); }
-                }
-            `}</style>
-
-            <AnimatePresence>
-                {breachStage === "terminal" && (
-                    <TerminalSequence onClose={() => setBreachStage("idle")} />
-                )}
-            </AnimatePresence>
-        </>
-    );
+      <AnimatePresence>
+        {breachStage === "terminal" && (
+          <TerminalSequence onClose={() => setBreachStage("idle")} />
+        )}
+      </AnimatePresence>
+    </>
+  );
 }

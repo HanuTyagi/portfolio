@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { unlockSecret } from "@/lib/secrets";
 
 export default function IdleProtocol() {
   const router = useRouter();
@@ -85,7 +86,10 @@ export default function IdleProtocol() {
           exit={{ opacity: 0 }}
           transition={isFadingOut ? { duration: 3, ease: "easeInOut" } : { duration: 2 }}
           className="fixed right-6 bottom-6 z-[9999] cursor-pointer"
-          onClick={() => router.push("/hobbies")}
+          onClick={() => {
+            unlockSecret("tardis");
+            router.push("/hobbies");
+          }}
           title="Enter the TARDIS"
         >
           <img
